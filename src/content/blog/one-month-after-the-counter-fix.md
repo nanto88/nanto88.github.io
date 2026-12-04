@@ -1,5 +1,5 @@
 ---
-title: "Improvement: create invoice API worst case cut from 5.74 s to 3.09 s (-46.2%) by fixing a row-locking issue"
+title: "Improvement: create invoice API worst case improve from 5.74 s to 3.09 s (-46.2%) by fixing a row-locking issue"
 description: "Our create invoice API got 46.2% faster in its worst case after we moved the invoice number counter to its own database connection pool. Here is what production showed in the month after we turned it on."
 pubDate: 2026-10-19
 tags:
