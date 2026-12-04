@@ -1,6 +1,6 @@
 ---
-title: "Improvement: p99 latency reduced from 92.7 ms to 4.8 ms (-94.8%) by fixing a row-locking issue"
-description: "We moved the invoice number counter to its own database connection pool. Here is what production showed in the month after we turned it on."
+title: "Improvement: create invoice API worst case cut from 5.74 s to 3.09 s (-46.2%) by fixing a row-locking issue"
+description: "Our create invoice API got 46.2% faster in its worst case after we moved the invoice number counter to its own database connection pool. Here is what production showed in the month after we turned it on."
 pubDate: 2026-10-19
 tags:
   - mysql
@@ -12,9 +12,13 @@ draft: false
 featured: true
 ---
 
-In my [last post](/blog/the-one-row-that-blocked-every-invoice/), I wrote about one database row that blocked every invoice. Every new invoice number came from a shared counter row. That row stayed locked for the whole request, so busy moments turned into a queue, and the queue turned into timeouts.
+Our create invoice API got faster. In the 30 days after the fix, its worst response time dropped from 5.74 s to 3.09 s. That is 46.2% lower, with the same traffic as the month before.
 
-A fix that works on my laptop is a promise. A fix that works in production is a result
+The cause was one database row. In my [last post](/blog/the-one-row-that-blocked-every-invoice/), I wrote about how it blocked every invoice. Every new invoice number came from a shared counter row. That row stayed locked for the whole request, so busy moments turned into a queue, and the queue turned into timeouts.
+
+The win started inside the database. The counter query's p99 latency fell from 92.7 ms to 4.8 ms, 94.8% lower. p99 means 99 out of 100 calls finish within that time. This post shows how that query fix turned into a faster endpoint.
+
+A fix that works on my laptop is a promise. A fix that works in production is a result.
 
 ## What we actually shipped
 
