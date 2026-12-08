@@ -174,6 +174,23 @@ export const TOOLS = [
     run: ({ a, b }) => ({ kind: 'diff', parts: T.diffLines(a, b) }),
   },
   {
+    id: 'replace',
+    name: 'find & replace',
+    group: 'text',
+    desc: 'replace text in place. plain text by default, regex with $1 groups if you tick it.',
+    opts: [
+      { id: 'find', type: 'text', label: 'find', value: '', size: 20 },
+      { id: 'with', type: 'text', label: 'replace with', value: '', size: 20 },
+      { id: 'regex', type: 'checkbox', label: 'regex' },
+      { id: 'caseSensitive', type: 'checkbox', label: 'match case' },
+    ],
+    inputs: [{ id: 'text', placeholder: 'text to change', rows: 8 }],
+    run: ({ text: s }, o) => {
+      const r = T.replaceText(s, o.find, o.with, o);
+      return text(`${r.text}`);
+    },
+  },
+  {
     id: 'regex',
     name: 'regex tester',
     group: 'text',

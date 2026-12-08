@@ -203,3 +203,15 @@ test('stripHidden folds odd spaces and drops the rest', () => {
   assert.equal(t.stripHidden('é').normalize('NFC'), 'é');
   assert.deepEqual(t.scanHidden(t.stripHidden('﻿a​‮b')).findings, []);
 });
+
+test('replaceText: plain text is literal and counted', () => {
+  assert.deepEqual(t.replaceText('a.b a.b', '.', '-'), { text: 'a-b a-b', count: 2 });
+  assert.equal(t.replaceText('A a', 'a', 'x').text, 'x x');
+  assert.equal(t.replaceText('A a', 'a', 'x', { caseSensitive: true }).text, 'A x');
+  assert.equal(t.replaceText('a', 'a', '$&$1').text, '$&$1');
+});
+
+test('replaceText: regex mode supports groups', () => {
+  assert.equal(t.replaceText('1-2', '(\\d)-(\\d)', '$2-$1', { regex: true, caseSensitive: true }).text, '2-1');
+  assert.deepEqual(t.replaceText('x', '', 'y'), { text: 'x', count: 0 });
+});

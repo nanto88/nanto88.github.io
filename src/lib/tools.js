@@ -382,6 +382,25 @@ export function regexMatches(pattern, flags, text, cap = 2000) {
   return out;
 }
 
+/* ----------------------------------------------------------------- replace */
+
+export function replaceText(s, find, withText = '', o = {}) {
+  if (!find) return { text: s, count: 0 };
+  let pattern = find;
+  let flags = o.caseSensitive ? 'g' : 'gi';
+  if (!o.regex) pattern = find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  else if (o.caseSensitive === undefined) flags = 'g';
+  const re = new RegExp(pattern, flags);
+  let count = 0;
+  // a function replacement keeps "$1" literal unless regex mode asks for groups
+  const text = s.replace(re, (...m) => {
+    count++;
+    if (!o.regex) return withText;
+    return withText.replace(/\$(\d+|&)/g, (_, k) => (k === '&' ? m[0] : (typeof m[+k] === 'string' ? m[+k] : '')));
+  });
+  return { text, count };
+}
+
 /* -------------------------------------------------------------- text diff  */
 
 export function diffLines(aText, bText) {
